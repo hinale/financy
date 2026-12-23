@@ -6,7 +6,11 @@ import { ConflictError } from '../errors/conflict.error.js'
 import { UnauthenticatedError } from '../errors/unauthenticated.error.js'
 import { prisma } from '../lib/prisma.js'
 import type { UserModel } from '../models/user.model.js'
-import { comparePassword, hashPassword } from '../utils/hash.js'
+import {
+  comparePassword,
+  comparePasswordAgainstDummy,
+  hashPassword,
+} from '../utils/hash.js'
 import { signJwt } from '../utils/jwt.js'
 
 const UNIQUE_CONSTRAINT_ERROR_CODE = 'P2002'
@@ -88,6 +92,7 @@ export class AuthService {
     })
 
     if (!existingUser) {
+      await comparePasswordAgainstDummy(data.password)
       throw new BadUserInputError(INVALID_CREDENTIALS_MESSAGE)
     }
 

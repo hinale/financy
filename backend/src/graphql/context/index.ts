@@ -1,7 +1,7 @@
 import type { ExpressContextFunctionArgument } from '@as-integrations/express5'
 import { verifyJwt } from '../../utils/jwt.js'
 
-const BEARER_PREFIX = 'Bearer '
+const BEARER_SCHEME = 'bearer'
 
 export type GraphqlContext = {
   userId?: string
@@ -20,11 +20,23 @@ function readAuthorizationHeader(
 function readBearerToken(
   authorizationHeader: string | undefined,
 ): string | undefined {
-  if (!authorizationHeader?.startsWith(BEARER_PREFIX)) {
+  if (!authorizationHeader) {
     return undefined
   }
 
-  const token = authorizationHeader.slice(BEARER_PREFIX.length).trim()
+  const schemeSeparatorIndex = authorizationHeader.indexOf(' ')
+
+  if (schemeSeparatorIndex === -1) {
+    return undefined
+  }
+
+  const scheme = authorizationHeader.slice(0, schemeSeparatorIndex)
+
+  if (scheme.toLowerCase() !== BEARER_SCHEME) {
+    return undefined
+  }
+
+  const token = authorizationHeader.slice(schemeSeparatorIndex + 1).trim()
 
   if (!token) {
     return undefined

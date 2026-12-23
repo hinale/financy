@@ -33,7 +33,7 @@ export function verifyJwt(token: string): AuthTokenPayload | undefined {
     }
 
     return { userId: payload.userId }
-  } catch (error: unknown) {
+  } catch {
     return undefined
   }
 }
