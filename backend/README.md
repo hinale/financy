@@ -2,7 +2,7 @@
 
 API GraphQL para autenticação, categorias e transações.
 
-Nesta fase o servidor sobe com TypeScript, Express, Apollo Server, TypeGraphQL, Prisma, SQLite e CORS. O schema ainda expõe só a query de health.
+O banco usa Prisma 6 e SQLite, com os models `User`, `Category` e `Transaction`. Valores monetários ficam em centavos.
 
 ## Pré-requisitos
 
@@ -15,6 +15,7 @@ Nesta fase o servidor sobe com TypeScript, Express, Apollo Server, TypeGraphQL, 
 cd backend
 cp .env.example .env
 npm install
+npx prisma migrate dev
 npm run generate
 npm run dev
 ```
@@ -30,6 +31,19 @@ query {
   health
 }
 ```
+
+## Banco de dados
+
+A migration inicial cria `prisma/dev.db` com:
+
+- `User` 1-N `Category` e `User` 1-N `Transaction`, com exclusão em cascata
+- `Category` 1-N `Transaction`, com exclusão bloqueada enquanto houver transações
+- nome de categoria único por usuário
+- índices em `userId`, `categoryId` e `(userId, date)`
+
+`npx prisma migrate dev` aplica as migrations e gera o Prisma Client. O arquivo `dev.db` não entra no Git.
+
+Não há seed nesta fase.
 
 ## Variáveis de ambiente
 
