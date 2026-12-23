@@ -103,6 +103,92 @@ query {
 
 Nome duplicado no mesmo usuário retorna `CONFLICT`. Categoria de outro usuário retorna `NOT_FOUND`. Excluir categoria com transações vinculadas retorna `CONFLICT`. A cor precisa ser um dos tons base do Style Guide: `#2563EB`, `#9333EA`, `#DB2777`, `#DC2626`, `#EA580C`, `#CA8A04` ou `#16A34A`.
 
+## Transações
+
+Todas as operações de transação exigem `Authorization: Bearer <token>`. `amount` trafega em centavos e precisa ser maior que zero. O `type` é `INCOME` ou `EXPENSE`. A categoria precisa pertencer ao mesmo usuário.
+
+```graphql
+mutation {
+  createTransaction(data: {
+    description: "Salário"
+    amount: 500000
+    type: INCOME
+    date: "2026-12-05T12:00:00.000Z"
+    categoryId: "CATEGORY_ID"
+  }) {
+    id
+    description
+    amount
+    type
+    category {
+      id
+      name
+    }
+  }
+}
+```
+
+```graphql
+query {
+  listTransactions(
+    filters: { search: "mercado", type: EXPENSE, period: { month: 12, year: 2026 } }
+    limit: 10
+    offset: 0
+  ) {
+    total
+    items {
+      id
+      description
+      amount
+      type
+      date
+    }
+  }
+}
+```
+
+```graphql
+query {
+  dashboard {
+    balance
+    monthIncome
+    monthExpense
+    recentTransactions {
+      id
+      description
+      amount
+      type
+    }
+    categorySummaries {
+      itemsCount
+      total
+      category {
+        id
+        name
+      }
+    }
+  }
+}
+```
+
+`listTransactions` ordena por data decrescente e devolve `items` + `total`. Página além do total retorna `items` vazio. Transação ou categoria de outro usuário retorna `NOT_FOUND`. A busca em `search` ignora maiúsculas e minúsculas. O filtro `period` por mês/ano e o mês corrente do dashboard usam o fuso `America/Sao_Paulo`.
+
+## Perfil
+
+`updateProfile` altera só o nome do usuário autenticado. O e-mail não pode ser alterado.
+
+```graphql
+mutation {
+  updateProfile(data: { name: "Ana Souza" }) {
+    id
+    name
+    email
+  }
+}
+```
+
+Nome vazio retorna `BAD_USER_INPUT`.
+
 ## Banco de dados
 
 A migration inicial cria `prisma/dev.db` com:

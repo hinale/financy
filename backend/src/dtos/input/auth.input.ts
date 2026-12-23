@@ -28,3 +28,10 @@ export class LoginInput {
   @IsNotEmpty()
   password!: string
 }
+
+@InputType()
+export class UpdateProfileInput {
+  @Field(() => String)
+  @IsNotEmpty()
+  name!: string
+}

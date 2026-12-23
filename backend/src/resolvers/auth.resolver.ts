@@ -6,7 +6,11 @@ import {
   Resolver,
   UseMiddleware,
 } from 'type-graphql'
-import { LoginInput, RegisterInput } from '../dtos/input/auth.input.js'
+import {
+  LoginInput,
+  RegisterInput,
+  UpdateProfileInput,
+} from '../dtos/input/auth.input.js'
 import { AuthOutput } from '../dtos/output/auth.output.js'
 import { UnauthenticatedError } from '../errors/unauthenticated.error.js'
 import type { GraphqlContext } from '../graphql/context/index.js'
@@ -38,5 +42,18 @@ export class AuthResolver {
     }
 
     return this.authService.me(context.userId)
+  }
+
+  @Mutation(() => UserModel)
+  @UseMiddleware(IsAuth)
+  async updateProfile(
+    @Arg('data', () => UpdateProfileInput) data: UpdateProfileInput,
+    @Ctx() context: GraphqlContext,
+  ): Promise<UserModel> {
+    if (!context.userId) {
+      throw new UnauthenticatedError()
+    }
+
+    return this.authService.updateProfile(context.userId, data)
   }
 }
