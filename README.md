@@ -40,27 +40,32 @@ A correção espera as pastas `backend/` e `frontend/` na raiz.
 
 ## Como rodar localmente
 
-Os projetos ainda serão inicializados nas fases seguintes. Quando existirem, o fluxo será:
-
 ### Back-end
 
 ```bash
 cd backend
 cp .env.example .env
 npm install
+npm run generate
 npm run dev
 ```
 
-A API GraphQL ficará disponível em `http://localhost:4000/graphql`.
+Preencha `JWT_SECRET` em `backend/.env` antes de iniciar o servidor.
+
+A API GraphQL fica disponível em `http://localhost:4000/graphql`.
 
 Variáveis esperadas em `backend/.env`:
 
 ```env
 JWT_SECRET=
 DATABASE_URL="file:./dev.db"
+PORT=4000
+CORS_ORIGIN=http://localhost:5173
 ```
 
 ### Front-end
+
+O front-end ainda será inicializado nas fases seguintes. Quando existir, o fluxo será:
 
 ```bash
 cd frontend
