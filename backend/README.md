@@ -46,6 +46,6 @@ CORS_ORIGIN=http://localhost:5173
 
 - `npm run dev` — sobe a API em modo watch
 - `npm run build` — compila o TypeScript
-- `npm run start` — executa o build
+- `npm run start` — executa o build já gerado em `dist/`
 - `npm run generate` — gera o Prisma Client
 - `npm run migrate` — aplica migrations do Prisma

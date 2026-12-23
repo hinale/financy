@@ -14,6 +14,10 @@
   "engines": {
     "node": ">=20"
   },
+  "overrides": {
+    "@graphql-tools/utils": "12.0.2",
+    "graphql-scalars": "2.0.1"
+  },
   "dependencies": {
     "@apollo/server": "^5.5.5",
     "@as-integrations/express5": "^1.1.2",
