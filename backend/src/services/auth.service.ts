@@ -1,5 +1,9 @@
 import { Prisma } from '@prisma/client'
-import type { LoginInput, RegisterInput } from '../dtos/input/auth.input.js'
+import type {
+  LoginInput,
+  RegisterInput,
+  UpdateProfileInput,
+} from '../dtos/input/auth.input.js'
 import type { AuthOutput } from '../dtos/output/auth.output.js'
 import { BadUserInputError } from '../errors/bad-user-input.error.js'
 import { ConflictError } from '../errors/conflict.error.js'
@@ -118,6 +122,32 @@ export class AuthService {
     }
 
     return toUserModel(user)
+  }
+
+  async updateProfile(
+    userId: string,
+    data: UpdateProfileInput,
+  ): Promise<UserModel> {
+    const name = data.name.trim()
+
+    if (!name) {
+      throw new BadUserInputError(NAME_REQUIRED_MESSAGE)
+    }
+
+    const user = await prisma.user.findUnique({
+      where: { id: userId },
+    })
+
+    if (!user) {
+      throw new UnauthenticatedError()
+    }
+
+    const updatedUser = await prisma.user.update({
+      where: { id: userId },
+      data: { name },
+    })
+
+    return toUserModel(updatedUser)
   }
 
   private buildAuthOutput(user: PersistedUser): AuthOutput {

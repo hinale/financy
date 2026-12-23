@@ -14,6 +14,7 @@ import { logger } from './logger.js'
 import { AuthResolver } from './resolvers/auth.resolver.js'
 import { CategoryResolver } from './resolvers/category.resolver.js'
 import { HealthResolver } from './resolvers/health.resolver.js'
+import { TransactionResolver } from './resolvers/transaction.resolver.js'
 
 const GRAPHQL_PATH = '/graphql'
 
@@ -52,7 +53,12 @@ async function bootstrap(): Promise<void> {
   )
 
   const schema = await buildSchema({
-    resolvers: [HealthResolver, AuthResolver, CategoryResolver],
+    resolvers: [
+      HealthResolver,
+      AuthResolver,
+      CategoryResolver,
+      TransactionResolver,
+    ],
     validate: true,
   })
 
