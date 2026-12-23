@@ -6,7 +6,12 @@ import express from 'express'
 import { buildSchema } from 'type-graphql'
 import { env } from './env.js'
 import { ServerBootstrapError } from './errors/server-bootstrap.error.js'
+import {
+  buildContext,
+  type GraphqlContext,
+} from './graphql/context/index.js'
 import { logger } from './logger.js'
+import { AuthResolver } from './resolvers/auth.resolver.js'
 import { HealthResolver } from './resolvers/health.resolver.js'
 
 const GRAPHQL_PATH = '/graphql'
@@ -46,17 +51,23 @@ async function bootstrap(): Promise<void> {
   )
 
   const schema = await buildSchema({
-    resolvers: [HealthResolver],
-    validate: false,
+    resolvers: [HealthResolver, AuthResolver],
+    validate: true,
   })
 
-  const server = new ApolloServer({
+  const server = new ApolloServer<GraphqlContext>({
     schema,
   })
 
   await server.start()
 
-  app.use(GRAPHQL_PATH, express.json(), expressMiddleware(server))
+  app.use(
+    GRAPHQL_PATH,
+    express.json(),
+    expressMiddleware(server, {
+      context: buildContext,
+    }),
+  )
 
   await listen(app, env.port)
 

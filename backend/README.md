@@ -32,6 +32,48 @@ query {
 }
 ```
 
+## Autenticação
+
+`register` e `login` são públicos e devolvem `token` + `user` (sem senha). A query `me` exige o header `Authorization: Bearer <token>`.
+
+```graphql
+mutation {
+  register(data: { name: "Ana", email: "ana@financy.dev", password: "12345678" }) {
+    token
+    user {
+      id
+      name
+      email
+    }
+  }
+}
+```
+
+```graphql
+mutation {
+  login(data: { email: "ana@financy.dev", password: "12345678" }) {
+    token
+    user {
+      id
+      name
+      email
+    }
+  }
+}
+```
+
+```graphql
+query {
+  me {
+    id
+    name
+    email
+  }
+}
+```
+
+E-mail duplicado retorna `CONFLICT`. Credenciais inválidas retornam `BAD_USER_INPUT`. Token ausente, malformado ou expirado em operação protegida retorna `UNAUTHENTICATED`.
+
 ## Banco de dados
 
 A migration inicial cria `prisma/dev.db` com:
