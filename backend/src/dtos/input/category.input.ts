@@ -1,5 +1,6 @@
-import { IsHexColor, IsNotEmpty, IsOptional } from 'class-validator'
+import { IsNotEmpty, IsOptional } from 'class-validator'
 import { Field, InputType } from 'type-graphql'
+import { IsCategoryColor } from '../../validators/category-color.js'
 
 @InputType()
 export class CreateCategoryInput {
@@ -16,7 +17,7 @@ export class CreateCategoryInput {
   icon!: string
 
   @Field(() => String)
-  @IsHexColor()
+  @IsCategoryColor()
   color!: string
 }
 
@@ -38,6 +39,6 @@ export class UpdateCategoryInput {
 
   @Field(() => String, { nullable: true })
   @IsOptional()
-  @IsHexColor()
+  @IsCategoryColor()
   color?: string
 }

@@ -8,6 +8,7 @@ import { ConflictError } from '../errors/conflict.error.js'
 import { NotFoundError } from '../errors/not-found.error.js'
 import { prisma } from '../lib/prisma.js'
 import type { CategoryModel } from '../models/category.model.js'
+import { normalizeCategoryColor } from '../validators/category-color.js'
 
 const UNIQUE_CONSTRAINT_ERROR_CODE = 'P2002'
 const FOREIGN_KEY_CONSTRAINT_ERROR_CODE = 'P2003'
@@ -135,7 +136,7 @@ export class CategoryService {
           name,
           description,
           icon,
-          color: data.color,
+          color: normalizeCategoryColor(data.color),
           userId,
         },
         include: categoryCountInclude(userId),
@@ -175,7 +176,7 @@ export class CategoryService {
     }
 
     if (data.color !== undefined) {
-      updateData.color = data.color
+      updateData.color = normalizeCategoryColor(data.color)
     }
 
     try {
@@ -216,12 +217,16 @@ export class CategoryService {
     }
 
     try {
-      await prisma.category.deleteMany({
+      const deleteResult = await prisma.category.deleteMany({
         where: {
           id: categoryId,
           userId,
         },
       })
+
+      if (deleteResult.count === 0) {
+        throw new NotFoundError(CATEGORY_NOT_FOUND_MESSAGE)
+      }
     } catch (error: unknown) {
       if (isForeignKeyConstraintError(error)) {
         throw new ConflictError(CATEGORY_HAS_TRANSACTIONS_MESSAGE)

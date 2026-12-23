@@ -101,7 +101,7 @@ query {
 }
 ```
 
-Nome duplicado no mesmo usuário retorna `CONFLICT`. Categoria de outro usuário retorna `NOT_FOUND`. Excluir categoria com transações vinculadas retorna `CONFLICT`.
+Nome duplicado no mesmo usuário retorna `CONFLICT`. Categoria de outro usuário retorna `NOT_FOUND`. Excluir categoria com transações vinculadas retorna `CONFLICT`. A cor precisa ser um dos tons base do Style Guide: `#2563EB`, `#9333EA`, `#DB2777`, `#DC2626`, `#EA580C`, `#CA8A04` ou `#16A34A`.
 
 ## Banco de dados
 
