@@ -37,8 +37,8 @@ model Category {
 model Transaction {
   id          String   @id @default(uuid())
   description String
-  amount      Int
-  type        String
+  amount      Int // cents; must be a positive value
+  type        String // INCOME | EXPENSE
   date        DateTime
   categoryId  String
   category    Category @relation(fields: [categoryId], references: [id], onDelete: Restrict)
