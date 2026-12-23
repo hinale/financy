@@ -74,6 +74,35 @@ query {
 
 E-mail duplicado retorna `CONFLICT`. Credenciais inválidas retornam `BAD_USER_INPUT`. Token ausente, malformado ou expirado em operação protegida retorna `UNAUTHENTICATED`.
 
+## Categorias
+
+Todas as operações de categoria exigem `Authorization: Bearer <token>` e ficam restritas ao usuário autenticado.
+
+```graphql
+mutation {
+  createCategory(data: { name: "Alimentação", icon: "utensils", color: "#EA580C" }) {
+    id
+    name
+    itemsCount
+  }
+}
+```
+
+```graphql
+query {
+  listCategories {
+    id
+    name
+    description
+    icon
+    color
+    itemsCount
+  }
+}
+```
+
+Nome duplicado no mesmo usuário retorna `CONFLICT`. Categoria de outro usuário retorna `NOT_FOUND`. Excluir categoria com transações vinculadas retorna `CONFLICT`.
+
 ## Banco de dados
 
 A migration inicial cria `prisma/dev.db` com:
