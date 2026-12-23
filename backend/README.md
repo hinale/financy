@@ -171,7 +171,7 @@ query {
 }
 ```
 
-`listTransactions` ordena por data decrescente e devolve `items` + `total`. Página além do total retorna `items` vazio. Transação ou categoria de outro usuário retorna `NOT_FOUND`.
+`listTransactions` ordena por data decrescente e devolve `items` + `total`. Página além do total retorna `items` vazio. Transação ou categoria de outro usuário retorna `NOT_FOUND`. A busca em `search` ignora maiúsculas e minúsculas. O filtro `period` por mês/ano e o mês corrente do dashboard usam o fuso `America/Sao_Paulo`.
 
 ## Perfil
 

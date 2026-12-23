@@ -6,6 +6,7 @@ import type {
   UpdateTransactionInput,
 } from '../dtos/input/transaction.input.js'
 import { BadUserInputError } from '../errors/bad-user-input.error.js'
+import { InternalServerError } from '../errors/internal-server.error.js'
 import { NotFoundError } from '../errors/not-found.error.js'
 import { prisma } from '../lib/prisma.js'
 import type { CategoryModel } from '../models/category.model.js'
@@ -18,6 +19,11 @@ import type {
   TransactionPage,
 } from '../models/transaction.model.js'
 import { TransactionType } from '../models/transaction-type.js'
+import {
+  getApplicationYearMonth,
+  startOfApplicationMonth,
+  startOfNextApplicationMonth,
+} from '../utils/application-calendar.js'
 
 const DEFAULT_PAGE_SIZE = 10
 const MAX_PAGE_SIZE = 100
@@ -26,7 +32,6 @@ const TRANSACTION_NOT_FOUND_MESSAGE = 'Transaction not found'
 const CATEGORY_NOT_FOUND_MESSAGE = 'Category not found'
 const DESCRIPTION_REQUIRED_MESSAGE = 'Description is required'
 const AMOUNT_MUST_BE_POSITIVE_MESSAGE = 'Amount must be greater than zero'
-const INVALID_TRANSACTION_TYPE_MESSAGE = 'Invalid transaction type'
 const INVALID_PAGE_SIZE_MESSAGE = 'Limit must be between 1 and 100'
 const INVALID_PAGE_OFFSET_MESSAGE = 'Offset must be zero or greater'
 const PERIOD_MONTH_YEAR_REQUIRED_MESSAGE =
@@ -36,6 +41,9 @@ const PERIOD_MODES_CONFLICT_MESSAGE =
 const PERIOD_RANGE_REQUIRED_MESSAGE =
   'Period must include month/year or a date range'
 const PERIOD_RANGE_ORDER_MESSAGE = 'Period startDate must be before endDate'
+const INVALID_STORED_TRANSACTION_TYPE_MESSAGE =
+  'Stored transaction type is invalid'
+const SEARCH_LOCALE = 'pt-BR'
 
 type CategoryWithTransactionCount = {
   id: string
@@ -98,7 +106,7 @@ function parseStoredTransactionType(value: string): TransactionType {
     return TransactionType.EXPENSE
   }
 
-  throw new BadUserInputError(INVALID_TRANSACTION_TYPE_MESSAGE)
+  throw new InternalServerError(INVALID_STORED_TRANSACTION_TYPE_MESSAGE)
 }
 
 function toTransactionModel(
@@ -150,23 +158,26 @@ function categoryCountInclude(userId: string) {
   } as const
 }
 
-function startOfUtcMonth(year: number, month: number): Date {
-  return new Date(Date.UTC(year, month - 1, 1))
-}
-
-function startOfNextUtcMonth(year: number, month: number): Date {
-  return new Date(Date.UTC(year, month, 1))
-}
-
-function currentUtcMonthRange(): DateRange {
-  const now = new Date()
-  const year = now.getUTCFullYear()
-  const month = now.getUTCMonth() + 1
+function currentApplicationMonthRange(): DateRange {
+  const currentYearMonth = getApplicationYearMonth(new Date())
 
   return {
-    startDate: startOfUtcMonth(year, month),
-    endDateExclusive: startOfNextUtcMonth(year, month),
+    startDate: startOfApplicationMonth(
+      currentYearMonth.year,
+      currentYearMonth.month,
+    ),
+    endDateExclusive: startOfNextApplicationMonth(
+      currentYearMonth.year,
+      currentYearMonth.month,
+    ),
   }
+}
+
+function matchesSearch(description: string, search: string): boolean {
+  const normalizedDescription = description.toLocaleLowerCase(SEARCH_LOCALE)
+  const normalizedSearch = search.toLocaleLowerCase(SEARCH_LOCALE)
+
+  return normalizedDescription.includes(normalizedSearch)
 }
 
 function resolvePeriodRange(
@@ -198,8 +209,8 @@ function resolvePeriodRange(
     period.year !== undefined
   ) {
     return {
-      startDate: startOfUtcMonth(period.year, period.month),
-      endDateExclusive: startOfNextUtcMonth(period.year, period.month),
+      startDate: startOfApplicationMonth(period.year, period.month),
+      endDateExclusive: startOfNextApplicationMonth(period.year, period.month),
     }
   }
 
@@ -271,7 +282,18 @@ function normalizePagination(limit?: number, offset?: number): {
 export class TransactionService {
   async list(params: ListTransactionsParams): Promise<TransactionPage> {
     const pagination = normalizePagination(params.limit, params.offset)
+    const search = params.filters?.search?.trim()
     const where = this.buildListWhere(params.userId, params.filters)
+
+    if (search) {
+      return this.listWithSearch({
+        userId: params.userId,
+        where,
+        search,
+        limit: pagination.limit,
+        offset: pagination.offset,
+      })
+    }
 
     const [transactions, total] = await prisma.$transaction([
       prisma.transaction.findMany({
@@ -391,7 +413,7 @@ export class TransactionService {
   }
 
   async getDashboard(userId: string): Promise<DashboardSummary> {
-    const monthRange = currentUtcMonthRange()
+    const monthRange = currentApplicationMonthRange()
     const monthDateFilter = buildDateFilter(monthRange)
 
     const [
@@ -492,12 +514,6 @@ export class TransactionService {
       return where
     }
 
-    const search = filters.search?.trim()
-
-    if (search) {
-      where.description = { contains: search }
-    }
-
     if (filters.type) {
       where.type = filters.type
     }
@@ -513,6 +529,33 @@ export class TransactionService {
     }
 
     return where
+  }
+
+  private async listWithSearch(params: {
+    userId: string
+    where: Prisma.TransactionWhereInput
+    search: string
+    limit: number
+    offset: number
+  }): Promise<TransactionPage> {
+    const transactions = await prisma.transaction.findMany({
+      where: params.where,
+      include: categoryCountInclude(params.userId),
+      orderBy: [{ date: 'desc' }, { createdAt: 'desc' }],
+    })
+
+    const matchingTransactions = transactions.filter((transaction) =>
+      matchesSearch(transaction.description, params.search),
+    )
+    const paginatedTransactions = matchingTransactions.slice(
+      params.offset,
+      params.offset + params.limit,
+    )
+
+    return {
+      items: paginatedTransactions.map(toTransactionModel),
+      total: matchingTransactions.length,
+    }
   }
 
   private async findOwnedTransaction(
