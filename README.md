@@ -65,8 +65,6 @@ CORS_ORIGIN=http://localhost:5173
 
 ### Front-end
 
-O front-end ainda será inicializado nas fases seguintes. Quando existir, o fluxo será:
-
 ```bash
 cd frontend
 cp .env.example .env
@@ -74,7 +72,7 @@ npm install
 npm run dev
 ```
 
-A aplicação ficará disponível em `http://localhost:5173`.
+A aplicação fica disponível em `http://localhost:5173`.
 
 Variável esperada em `frontend/.env`:
 
