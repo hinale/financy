@@ -6,6 +6,11 @@ import { defineConfig } from 'vite'
 const SOURCE_DIRECTORY = fileURLToPath(new URL('./src', import.meta.url))
 const DEV_SERVER_PORT = 5173
 
+const VENDOR_CHUNKS = {
+  react: ['react', 'react-dom', 'react-router-dom'],
+  apollo: ['@apollo/client', 'graphql', 'rxjs'],
+}
+
 export default defineConfig({
   plugins: [react(), tailwindcss()],
   resolve: {
@@ -15,5 +20,12 @@ export default defineConfig({
   },
   server: {
     port: DEV_SERVER_PORT,
+  },
+  build: {
+    rollupOptions: {
+      output: {
+        manualChunks: VENDOR_CHUNKS,
+      },
+    },
   },
 })
