@@ -32,10 +32,17 @@ export function ApiStatus() {
         </p>
       )}
 
-      {!loading && !isHealthy && (
+      {!loading && error && (
         <p className="flex items-center gap-2 text-sm font-medium text-danger">
           <CircleX aria-hidden="true" className="size-4" />
-          Não foi possível alcançar a API{error ? `: ${error.message}` : '.'}
+          Não foi possível alcançar a API: {error.message}
+        </p>
+      )}
+
+      {!loading && !error && !isHealthy && (
+        <p className="flex items-center gap-2 text-sm font-medium text-danger">
+          <CircleX aria-hidden="true" className="size-4" />
+          A API respondeu de forma inesperada.
         </p>
       )}
 

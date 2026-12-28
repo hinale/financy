@@ -179,7 +179,7 @@ function TagAndTypeShowcase() {
         <div className="flex flex-wrap gap-2">
           <Tag>Label</Tag>
           {CATEGORY_COLORS.map((color) => (
-            <Tag key={color.name} color={color.name}>
+            <Tag key={color.name} color={color.base}>
               {color.label}
             </Tag>
           ))}

@@ -33,31 +33,21 @@ const FEEDBACK_SWATCHES: readonly Swatch[] = [
   { name: 'success', hex: '#19AD70', className: 'bg-success' },
 ]
 
-const CATEGORY_TONE_CLASS_NAMES = {
-  blue: { dark: 'bg-blue-dark', base: 'bg-blue-base', light: 'bg-blue-light' },
-  purple: { dark: 'bg-purple-dark', base: 'bg-purple-base', light: 'bg-purple-light' },
-  pink: { dark: 'bg-pink-dark', base: 'bg-pink-base', light: 'bg-pink-light' },
-  red: { dark: 'bg-red-dark', base: 'bg-red-base', light: 'bg-red-light' },
-  orange: { dark: 'bg-orange-dark', base: 'bg-orange-base', light: 'bg-orange-light' },
-  yellow: { dark: 'bg-yellow-dark', base: 'bg-yellow-base', light: 'bg-yellow-light' },
-  green: { dark: 'bg-green-dark', base: 'bg-green-base', light: 'bg-green-light' },
-} as const
-
 const CATEGORY_SWATCHES: readonly Swatch[] = CATEGORY_COLORS.flatMap((color) => [
   {
     name: `${color.name}-dark`,
     hex: color.dark,
-    className: CATEGORY_TONE_CLASS_NAMES[color.name].dark,
+    className: color.darkSwatchClassName,
   },
   {
     name: `${color.name}-base`,
     hex: color.base,
-    className: CATEGORY_TONE_CLASS_NAMES[color.name].base,
+    className: color.swatchClassName,
   },
   {
     name: `${color.name}-light`,
     hex: color.light,
-    className: CATEGORY_TONE_CLASS_NAMES[color.name].light,
+    className: color.lightSwatchClassName,
   },
 ])
 

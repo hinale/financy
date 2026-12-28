@@ -10,7 +10,7 @@ const buttonVariants = cva(
         primary: 'bg-brand-base text-white hover:bg-brand-dark',
         outline:
           'border border-gray-300 bg-white text-gray-700 hover:bg-gray-200',
-        link: 'h-auto px-0 text-brand-base underline-offset-4 hover:underline',
+        link: 'text-brand-base underline-offset-4 hover:underline',
       },
       size: {
         md: 'h-12 px-4 text-base',

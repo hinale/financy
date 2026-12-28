@@ -16,6 +16,8 @@ export type CategoryColor = {
   readonly tagClassName: string
   readonly iconClassName: string
   readonly swatchClassName: string
+  readonly darkSwatchClassName: string
+  readonly lightSwatchClassName: string
 }
 
 /**
@@ -33,6 +35,8 @@ export const CATEGORY_COLORS: readonly CategoryColor[] = [
     tagClassName: 'bg-blue-light text-blue-dark',
     iconClassName: 'bg-blue-light text-blue-base',
     swatchClassName: 'bg-blue-base',
+    darkSwatchClassName: 'bg-blue-dark',
+    lightSwatchClassName: 'bg-blue-light',
   },
   {
     name: 'purple',
@@ -43,6 +47,8 @@ export const CATEGORY_COLORS: readonly CategoryColor[] = [
     tagClassName: 'bg-purple-light text-purple-dark',
     iconClassName: 'bg-purple-light text-purple-base',
     swatchClassName: 'bg-purple-base',
+    darkSwatchClassName: 'bg-purple-dark',
+    lightSwatchClassName: 'bg-purple-light',
   },
   {
     name: 'pink',
@@ -53,6 +59,8 @@ export const CATEGORY_COLORS: readonly CategoryColor[] = [
     tagClassName: 'bg-pink-light text-pink-dark',
     iconClassName: 'bg-pink-light text-pink-base',
     swatchClassName: 'bg-pink-base',
+    darkSwatchClassName: 'bg-pink-dark',
+    lightSwatchClassName: 'bg-pink-light',
   },
   {
     name: 'red',
@@ -63,6 +71,8 @@ export const CATEGORY_COLORS: readonly CategoryColor[] = [
     tagClassName: 'bg-red-light text-red-dark',
     iconClassName: 'bg-red-light text-red-base',
     swatchClassName: 'bg-red-base',
+    darkSwatchClassName: 'bg-red-dark',
+    lightSwatchClassName: 'bg-red-light',
   },
   {
     name: 'orange',
@@ -73,6 +83,8 @@ export const CATEGORY_COLORS: readonly CategoryColor[] = [
     tagClassName: 'bg-orange-light text-orange-dark',
     iconClassName: 'bg-orange-light text-orange-base',
     swatchClassName: 'bg-orange-base',
+    darkSwatchClassName: 'bg-orange-dark',
+    lightSwatchClassName: 'bg-orange-light',
   },
   {
     name: 'yellow',
@@ -83,6 +95,8 @@ export const CATEGORY_COLORS: readonly CategoryColor[] = [
     tagClassName: 'bg-yellow-light text-yellow-dark',
     iconClassName: 'bg-yellow-light text-yellow-base',
     swatchClassName: 'bg-yellow-base',
+    darkSwatchClassName: 'bg-yellow-dark',
+    lightSwatchClassName: 'bg-yellow-light',
   },
   {
     name: 'green',
@@ -93,6 +107,8 @@ export const CATEGORY_COLORS: readonly CategoryColor[] = [
     tagClassName: 'bg-green-light text-green-dark',
     iconClassName: 'bg-green-light text-green-base',
     swatchClassName: 'bg-green-base',
+    darkSwatchClassName: 'bg-green-dark',
+    lightSwatchClassName: 'bg-green-light',
   },
 ]
 
