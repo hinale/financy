@@ -1,6 +1,7 @@
 import { Navigate, useMatch } from 'react-router-dom'
 import { AppLayout } from '@/components/layout/app-layout'
 import { LoginPage } from '@/routes/lazy-pages'
+import { ROUTE_PATH } from '@/routes/paths'
 import { selectIsAuthenticated, useAuthStore } from '@/stores/auth'
 
 /**
@@ -9,7 +10,7 @@ import { selectIsAuthenticated, useAuthStore } from '@/stores/auth'
  */
 export function RootRoute() {
   const isAuthenticated = useAuthStore(selectIsAuthenticated)
-  const isRootPath = useMatch({ path: '/', end: true }) !== null
+  const isRootPath = useMatch({ path: ROUTE_PATH.ROOT, end: true }) !== null
 
   if (isAuthenticated) {
     return <AppLayout />
@@ -19,5 +20,5 @@ export function RootRoute() {
     return <LoginPage />
   }
 
-  return <Navigate to="/" replace />
+  return <Navigate to={ROUTE_PATH.ROOT} replace />
 }

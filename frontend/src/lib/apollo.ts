@@ -1,14 +1,10 @@
 import { ApolloClient, ApolloLink, HttpLink, InMemoryCache } from '@apollo/client'
 import { SetContextLink } from '@apollo/client/link/context'
 import { ErrorLink } from '@apollo/client/link/error'
-import { toast } from 'sonner'
 import { env } from '@/env'
 import { GRAPHQL_ERROR_CODE, hasGraphqlErrorCode } from '@/lib/graphql-error'
-import { signOut } from '@/lib/session'
+import { notifySessionExpired, signOut } from '@/lib/session'
 import { useAuthStore } from '@/stores/auth'
-
-const SESSION_EXPIRED_MESSAGE = 'Sua sessão expirou. Faça login novamente.'
-const SESSION_EXPIRED_TOAST_ID = 'session-expired'
 
 const httpLink = new HttpLink({
   uri: env.backendUrl,
@@ -38,7 +34,7 @@ const expiredSessionLink = new ErrorLink(({ error }) => {
   }
 
   void signOut(apolloClient)
-  toast.error(SESSION_EXPIRED_MESSAGE, { id: SESSION_EXPIRED_TOAST_ID })
+  notifySessionExpired()
 })
 
 export const apolloClient = new ApolloClient({

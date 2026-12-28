@@ -18,13 +18,15 @@ import {
   REQUEST_FAILED_MESSAGE,
 } from '@/lib/graphql-error'
 import { toSessionUser } from '@/lib/session'
+import { EMAIL_FIELD_SCHEMA } from '@/lib/validation'
+import { ROUTE_PATH } from '@/routes/paths'
 import { useAuthStore } from '@/stores/auth'
 
 const INVALID_CREDENTIALS_MESSAGE = 'E-mail ou senha inválidos.'
 const PASSWORD_RECOVERY_UNAVAILABLE_MESSAGE = 'A recuperação de senha ainda não está disponível.'
 
 const LOGIN_SCHEMA = z.object({
-  email: z.string().trim().pipe(z.email('Informe um e-mail válido')),
+  email: EMAIL_FIELD_SCHEMA,
   password: z.string().min(1, 'Informe sua senha'),
   rememberMe: z.boolean(),
 })
@@ -38,11 +40,16 @@ export function LoginPage() {
     register,
     handleSubmit,
     setError,
+    clearErrors,
     formState: { errors, isSubmitting },
   } = useForm<LoginFormValues>({
     resolver: zodResolver(LOGIN_SCHEMA),
     defaultValues: { email: '', password: '', rememberMe: false },
   })
+
+  function clearCredentialsError() {
+    clearErrors('root')
+  }
 
   async function handleLogin({ email, password, rememberMe }: LoginFormValues) {
     try {
@@ -79,14 +86,14 @@ export function LoginPage() {
             autoComplete="email"
             placeholder="mail@exemplo.com"
             errorMessage={errors.email?.message}
-            {...register('email')}
+            {...register('email', { onChange: clearCredentialsError })}
           />
           <PasswordInput
             label="Senha"
             autoComplete="current-password"
             placeholder="Digite sua senha"
             errorMessage={errors.password?.message}
-            {...register('password')}
+            {...register('password', { onChange: clearCredentialsError })}
           />
         </div>
 
@@ -116,7 +123,7 @@ export function LoginPage() {
       <div className="flex flex-col gap-4">
         <AuthDivider />
         <p className="text-center text-sm text-gray-600">Ainda não tem uma conta?</p>
-        <Link to="/cadastro" className={cn(buttonVariants({ variant: 'outline' }), 'w-full')}>
+        <Link to={ROUTE_PATH.REGISTER} className={cn(buttonVariants({ variant: 'outline' }), 'w-full')}>
           <UserRoundPlus aria-hidden="true" />
           Criar conta
         </Link>

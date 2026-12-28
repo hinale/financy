@@ -17,6 +17,8 @@ import {
   REQUEST_FAILED_MESSAGE,
 } from '@/lib/graphql-error'
 import { toSessionUser } from '@/lib/session'
+import { EMAIL_FIELD_SCHEMA } from '@/lib/validation'
+import { ROUTE_PATH } from '@/routes/paths'
 import { useAuthStore } from '@/stores/auth'
 
 const MINIMUM_PASSWORD_LENGTH = 8
@@ -25,7 +27,7 @@ const EMAIL_ALREADY_REGISTERED_MESSAGE = 'Este e-mail já está cadastrado.'
 
 const REGISTER_SCHEMA = z.object({
   name: z.string().trim().min(1, 'Informe seu nome completo'),
-  email: z.string().trim().pipe(z.email('Informe um e-mail válido')),
+  email: EMAIL_FIELD_SCHEMA,
   password: z.string().min(MINIMUM_PASSWORD_LENGTH, PASSWORD_LENGTH_MESSAGE),
 })
 
@@ -59,7 +61,7 @@ export function RegisterPage() {
         user: toSessionUser(data.register.user),
         rememberMe: false,
       })
-      navigate('/', { replace: true })
+      navigate(ROUTE_PATH.ROOT, { replace: true })
     } catch (error) {
       if (hasGraphqlErrorCode(error, GRAPHQL_ERROR_CODE.CONFLICT)) {
         setError('email', { message: EMAIL_ALREADY_REGISTERED_MESSAGE })
@@ -110,7 +112,7 @@ export function RegisterPage() {
       <div className="flex flex-col gap-4">
         <AuthDivider />
         <p className="text-center text-sm text-gray-600">Já tem uma conta?</p>
-        <Link to="/" className={cn(buttonVariants({ variant: 'outline' }), 'w-full')}>
+        <Link to={ROUTE_PATH.ROOT} className={cn(buttonVariants({ variant: 'outline' }), 'w-full')}>
           <LogIn aria-hidden="true" />
           Fazer login
         </Link>

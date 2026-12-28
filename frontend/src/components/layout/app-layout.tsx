@@ -5,7 +5,7 @@ import { Header } from '@/components/layout/header'
 import { PageLoader } from '@/components/layout/page-loader'
 import { ME_QUERY } from '@/graphql/queries/me'
 import { GRAPHQL_ERROR_CODE, hasGraphqlErrorCode } from '@/lib/graphql-error'
-import { signOut, toSessionUser } from '@/lib/session'
+import { notifySessionExpired, signOut, toSessionUser } from '@/lib/session'
 import { useAuthStore } from '@/stores/auth'
 
 /**
@@ -26,6 +26,7 @@ function useSessionRefresh(): void {
   useEffect(() => {
     if (hasGraphqlErrorCode(error, GRAPHQL_ERROR_CODE.NOT_FOUND)) {
       void signOut(client)
+      notifySessionExpired()
     }
   }, [error, client])
 }
