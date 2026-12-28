@@ -34,19 +34,42 @@ VITE_BACKEND_URL=http://localhost:4000/graphql
 | `npm run typecheck` | Checagem de tipos |
 | `npm run preview` | Serve o build de produção |
 
+## Rotas
+
+| Rota | Tela | Acesso |
+| --- | --- | --- |
+| `/` | Login sem sessão; dashboard com sessão | pública / autenticada |
+| `/cadastro` | Criar conta | pública (com sessão, volta para `/`) |
+| `/transacoes` | Transações | autenticada |
+| `/categorias` | Categorias | autenticada |
+| `/perfil` | Perfil e sair da conta | autenticada |
+| `/style-guide` | Style Guide com status da API | só em desenvolvimento |
+
+Rotas autenticadas sem sessão redirecionam para `/`.
+
+## Sessão
+
+- A store `src/stores/auth.ts` (Zustand + persist) guarda token e usuário.
+- Com "Lembrar-me" marcado, a sessão fica no `localStorage` e sobrevive ao fechar o navegador. Desmarcado, fica no `sessionStorage` e sobrevive ao refresh da aba.
+- O cadastro não exibe "Lembrar-me", conforme o Figma: a sessão aberta após criar a conta fica no `sessionStorage` e termina ao fechar o navegador. Para mantê-la, basta marcar "Lembrar-me" no próximo login.
+- O Apollo Client envia `Authorization: Bearer <token>` em toda request.
+- Ao abrir a área autenticada, a query `me` revalida a sessão. Resposta `UNAUTHENTICATED` (token expirado ou inválido, ou usuário removido) encerra a sessão, exibe o aviso "Sua sessão expirou" e volta para o login. Se `me` responder `NOT_FOUND`, a sessão também é encerrada com o mesmo aviso.
+- Sair da conta limpa a store, o storage e o cache do Apollo.
+
 ## Estrutura
 
 ```text
 src/
 ├── components/
 │   ├── brand/     # Logo
-│   ├── layout/    # Header
+│   ├── layout/    # Header e layouts (autenticação e área logada)
 │   └── ui/        # Componentes base do Style Guide
 ├── errors/        # Classes de erro específicas
-├── graphql/       # Queries e mutations tipadas
-├── lib/           # Apollo Client e utilitários
-├── pages/         # Páginas (Style Guide provisório em /)
+├── graphql/       # Fragments, queries e mutations tipadas
+├── hooks/         # Hooks compartilhados
+├── lib/           # Apollo Client, sessão e utilitários
+├── pages/         # Páginas por rota
+├── routes/        # Caminhos, guardas de rota e carregamento lazy das páginas
+├── stores/        # Stores Zustand
 └── theme/         # Cores de categoria
 ```
-
-A página inicial mostra provisoriamente o Style Guide, com o status da conexão com a API (query `health`). As telas reais entram nas fases seguintes.
