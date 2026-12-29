@@ -1,8 +1,5 @@
 import { gql, type TypedDocumentNode } from '@apollo/client'
-import {
-  CATEGORY_FIELDS,
-  type CategoryFields,
-} from '@/graphql/fragments/category'
+import type { CategoryFields } from '@/graphql/fragments/category'
 import {
   TRANSACTION_FIELDS,
   type TransactionFields,
@@ -28,7 +25,6 @@ export type DashboardQueryData = {
 
 export const DASHBOARD_QUERY: TypedDocumentNode<DashboardQueryData> = gql`
   ${TRANSACTION_FIELDS}
-  ${CATEGORY_FIELDS}
   query Dashboard {
     dashboard {
       balance

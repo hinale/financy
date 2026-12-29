@@ -109,6 +109,16 @@ function parseStoredTransactionType(value: string): TransactionType {
   throw new InternalServerError(INVALID_STORED_TRANSACTION_TYPE_MESSAGE)
 }
 
+function toSignedCategoryAmount(type: string, amount: number): number {
+  const transactionType = parseStoredTransactionType(type)
+
+  if (transactionType === TransactionType.EXPENSE) {
+    return -amount
+  }
+
+  return amount
+}
+
 function toTransactionModel(
   transaction: TransactionWithCategory,
 ): TransactionModel {
@@ -469,15 +479,22 @@ export class TransactionService {
         orderBy: { name: 'asc' },
       }),
       prisma.transaction.groupBy({
-        by: ['categoryId'],
+        by: ['categoryId', 'type'],
         where: { userId },
         _sum: { amount: true },
       }),
     ])
 
-    const totalsByCategoryId = new Map(
-      categoryTotals.map((entry) => [entry.categoryId, entry._sum.amount ?? 0]),
-    )
+    const totalsByCategoryId = categoryTotals.reduce((totals, entry) => {
+      const signedAmount = toSignedCategoryAmount(
+        entry.type,
+        entry._sum.amount ?? 0,
+      )
+      const currentTotal = totals.get(entry.categoryId) ?? 0
+      totals.set(entry.categoryId, currentTotal + signedAmount)
+
+      return totals
+    }, new Map<string, number>())
 
     const totalIncome = incomeAggregate._sum.amount ?? 0
     const totalExpense = expenseAggregate._sum.amount ?? 0

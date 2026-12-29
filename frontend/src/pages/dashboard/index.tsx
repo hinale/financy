@@ -1,52 +1,42 @@
 import { useQuery } from '@apollo/client/react'
 import { useState } from 'react'
-import { Button } from '@/components/ui/button'
 import { DASHBOARD_QUERY } from '@/graphql/queries/dashboard'
 import { CategorySummaryList } from '@/pages/dashboard/category-summary'
+import { DashboardLoadError } from '@/pages/dashboard/dashboard-load-error'
 import { DashboardSkeleton } from '@/pages/dashboard/dashboard-skeleton'
 import { FirstAccessEmptyState } from '@/pages/dashboard/first-access-empty-state'
 import { NewTransactionDialog } from '@/pages/dashboard/new-transaction-dialog'
 import { RecentTransactions } from '@/pages/dashboard/recent-transactions'
 import { SummaryCards } from '@/pages/dashboard/summary-cards'
 
-const DASHBOARD_LOAD_ERROR_MESSAGE =
-  'Não foi possível carregar o dashboard. Tente novamente.'
-
 export function DashboardPage() {
   const [isNewTransactionDialogOpen, setIsNewTransactionDialogOpen] =
     useState(false)
+  const [isRetrying, setIsRetrying] = useState(false)
   const { data, loading, error, refetch } = useQuery(DASHBOARD_QUERY)
 
   function openNewTransactionDialog() {
     setIsNewTransactionDialogOpen(true)
   }
 
-  if (error && !data) {
-    return (
-      <section className="flex flex-col items-center gap-4 rounded-xl border border-gray-200 bg-white px-6 py-12 text-center">
-        <p role="alert" className="text-sm font-medium text-danger">
-          {DASHBOARD_LOAD_ERROR_MESSAGE}
-        </p>
-        <Button onClick={() => void refetch()}>Tentar de novo</Button>
-      </section>
-    )
+  async function retryDashboard() {
+    setIsRetrying(true)
+
+    try {
+      await refetch()
+    } finally {
+      setIsRetrying(false)
+    }
   }
 
-  if (loading && !data) {
+  if ((loading || isRetrying) && !data) {
     return <DashboardSkeleton />
   }
 
   const dashboard = data?.dashboard
 
-  if (!dashboard) {
-    return (
-      <section className="flex flex-col items-center gap-4 rounded-xl border border-gray-200 bg-white px-6 py-12 text-center">
-        <p role="alert" className="text-sm font-medium text-danger">
-          {DASHBOARD_LOAD_ERROR_MESSAGE}
-        </p>
-        <Button onClick={() => void refetch()}>Tentar de novo</Button>
-      </section>
-    )
+  if ((error && !data) || !dashboard) {
+    return <DashboardLoadError onRetry={() => void retryDashboard()} />
   }
 
   const hasDashboardData =

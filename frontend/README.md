@@ -33,6 +33,7 @@ VITE_BACKEND_URL=http://localhost:4000/graphql
 | `npm run build` | Checagem de tipos e build de produção |
 | `npm run typecheck` | Checagem de tipos |
 | `npm run preview` | Serve o build de produção |
+| `npm test` | Testes unitários com Vitest |
 
 ## Rotas
 
