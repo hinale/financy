@@ -48,7 +48,7 @@ export function Header({ userName }: HeaderProps) {
         <Link
           to={ROUTE_PATH.PROFILE}
           aria-label={`Perfil de ${userName}`}
-          className="flex size-10 shrink-0 items-center justify-center rounded-full bg-brand-base text-sm font-semibold text-white"
+          className="flex size-10 shrink-0 items-center justify-center rounded-full bg-gray-200 text-sm font-semibold text-gray-800"
         >
           {initials}
         </Link>
