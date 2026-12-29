@@ -14,15 +14,18 @@ O banco usa Prisma 6 e SQLite, com os models `User`, `Category` e `Transaction`.
 ```bash
 cd backend
 cp .env.example .env
-npm install
-npx prisma migrate dev
-npm run generate
-npm run dev
 ```
 
 No Windows PowerShell, use `Copy-Item .env.example .env` no lugar de `cp`.
 
 Preencha `JWT_SECRET` no `.env` antes de subir a API. Qualquer texto local serve, por exemplo `financy-local-dev-secret`. As demais variáveis já vêm com valores de desenvolvimento no `.env.example`.
+
+```bash
+npm install
+npx prisma migrate dev
+npm run generate
+npm run dev
+```
 
 A API GraphQL fica disponível em `http://localhost:4000/graphql`.
 
