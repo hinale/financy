@@ -62,6 +62,23 @@ describe('ProfilePage', () => {
     ).toBeInTheDocument()
   })
 
+  it('requires a name before saving the profile', async () => {
+    const user = userEvent.setup()
+
+    renderProfile()
+
+    await user.clear(screen.getByLabelText('Nome completo'))
+    await user.click(screen.getByRole('button', { name: 'Salvar alterações' }))
+
+    expect(
+      await screen.findByText('Informe seu nome completo'),
+    ).toBeInTheDocument()
+    expect(
+      screen.queryByText('Nome atualizado com sucesso.'),
+    ).not.toBeInTheDocument()
+    expect(useAuthStore.getState().user?.name).toBe('Conta Teste')
+  })
+
   it('saves the edited name and updates the session user', async () => {
     const user = userEvent.setup()
 
