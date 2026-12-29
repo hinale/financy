@@ -1,7 +1,7 @@
 import { fileURLToPath } from 'node:url'
 import tailwindcss from '@tailwindcss/vite'
 import react from '@vitejs/plugin-react'
-import { defineConfig } from 'vitest/config'
+import { defineConfig } from 'vite'
 
 const SOURCE_DIRECTORY = fileURLToPath(new URL('./src', import.meta.url))
 const DEV_SERVER_PORT = 5173
@@ -27,9 +27,5 @@ export default defineConfig({
         manualChunks: VENDOR_CHUNKS,
       },
     },
-  },
-  test: {
-    environment: 'jsdom',
-    setupFiles: './src/test/setup.ts',
   },
 })

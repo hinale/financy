@@ -17,6 +17,8 @@ npm install
 npm run dev
 ```
 
+No Windows PowerShell, use `Copy-Item .env.example .env` no lugar de `cp`.
+
 A aplicação fica disponível em `http://localhost:5173`. Suba o back-end antes para que a conexão com a API funcione.
 
 Variável esperada em `.env`:
@@ -33,7 +35,6 @@ VITE_BACKEND_URL=http://localhost:4000/graphql
 | `npm run build` | Checagem de tipos e build de produção |
 | `npm run typecheck` | Checagem de tipos |
 | `npm run preview` | Serve o build de produção |
-| `npm test` | Testes unitários com Vitest |
 
 ## Rotas
 
