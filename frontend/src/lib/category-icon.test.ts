@@ -24,10 +24,8 @@ describe('resolveCategoryIconName', () => {
     expect(resolveCategoryIconName('circle-dollar-sign')).toBe('circledollarsign')
   })
 
-  it('falls back to the default picker icon when the name is unknown', () => {
-    expect(resolveCategoryIconName('unknown-icon')).toBe(
-      DEFAULT_CATEGORY_ICON_NAME,
-    )
+  it('keeps an unknown icon name so editing does not overwrite it', () => {
+    expect(resolveCategoryIconName('unknown-icon')).toBe('unknown-icon')
     expect(resolveCategoryIcon(DEFAULT_CATEGORY_ICON_NAME)).toBe(Briefcase)
   })
 })

@@ -151,5 +151,9 @@ export function resolveCategoryIconName(iconName: string): string {
     return normalizedIconName
   }
 
-  return DEFAULT_CATEGORY_ICON_NAME
+  return iconName.trim()
+}
+
+export function isKnownCategoryIconName(iconName: string): boolean {
+  return Boolean(CATEGORY_ICONS[normalizeIconName(iconName)])
 }

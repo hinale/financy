@@ -4,20 +4,11 @@ import { EmptyState } from '@/components/ui/empty-state'
 import { Tag } from '@/components/ui/tag'
 import type { CategorySummaryFields } from '@/graphql/queries/dashboard'
 import { formatCurrencyFromCents } from '@/lib/format'
+import { formatItemsCount } from '@/lib/format-items-count'
 import { ROUTE_PATH } from '@/routes/paths'
-
-const SINGLE_ITEM_COUNT = 1
 
 type CategorySummaryListProps = {
   categorySummaries: readonly CategorySummaryFields[]
-}
-
-function formatItemsCount(itemsCount: number): string {
-  if (itemsCount === SINGLE_ITEM_COUNT) {
-    return '1 item'
-  }
-
-  return `${itemsCount} itens`
 }
 
 export function CategorySummaryList({

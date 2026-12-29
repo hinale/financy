@@ -3,7 +3,7 @@ import { IconButton } from '@/components/ui/button'
 import { CategoryIcon } from '@/components/ui/category-icon'
 import { Tag } from '@/components/ui/tag'
 import type { CategoryFields } from '@/graphql/fragments/category'
-import { formatItemsCount } from '@/pages/categories/format-items-count'
+import { formatItemsCount } from '@/lib/format-items-count'
 
 type CategoryCardProps = {
   category: CategoryFields

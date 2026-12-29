@@ -1,7 +1,5 @@
 import {
   getGraphqlErrorMessage,
-  GRAPHQL_ERROR_CODE,
-  hasGraphqlErrorCode,
   REQUEST_FAILED_MESSAGE,
 } from '@/lib/graphql-error'
 
@@ -26,17 +24,9 @@ export function resolveCategoryMutationErrorMessage(error: unknown): string {
     return CATEGORY_HAS_TRANSACTIONS_MESSAGE
   }
 
-  if (hasGraphqlErrorCode(error, GRAPHQL_ERROR_CODE.CONFLICT) && apiMessage) {
-    return apiMessage
-  }
-
   return REQUEST_FAILED_MESSAGE
 }
 
 export function isDuplicateCategoryNameError(error: unknown): boolean {
-  return (
-    getGraphqlErrorMessage(error) === CATEGORY_NAME_ALREADY_EXISTS_API_MESSAGE ||
-    (hasGraphqlErrorCode(error, GRAPHQL_ERROR_CODE.CONFLICT) &&
-      getGraphqlErrorMessage(error) === CATEGORY_NAME_ALREADY_EXISTS_MESSAGE)
-  )
+  return getGraphqlErrorMessage(error) === CATEGORY_NAME_ALREADY_EXISTS_API_MESSAGE
 }

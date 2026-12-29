@@ -349,6 +349,18 @@ describe('CategoriesPage', () => {
     expect(
       await screen.findByRole('heading', { name: 'Editar categoria' }),
     ).toBeInTheDocument()
+    expect(screen.getByLabelText('Título')).toHaveValue('Alimentação')
+    expect(screen.getByLabelText('Descrição')).toHaveValue(
+      'Restaurantes, delivery e refeições',
+    )
+    expect(screen.getByRole('button', { name: 'Ícone Talheres' })).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    )
+    expect(screen.getByRole('button', { name: 'Cor Laranja' })).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    )
 
     const titleInput = screen.getByLabelText('Título')
     await user.clear(titleInput)

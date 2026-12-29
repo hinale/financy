@@ -16,6 +16,8 @@ import {
 import {
   CATEGORY_ICON_OPTIONS,
   DEFAULT_CATEGORY_ICON_NAME,
+  isKnownCategoryIconName,
+  resolveCategoryIcon,
   resolveCategoryIconName,
 } from '@/lib/category-icon'
 import {
@@ -105,9 +107,12 @@ function IconPicker({ value, errorMessage, onChange }: IconPickerProps) {
       >
         Ícone
       </legend>
-      <div className="grid grid-cols-8 gap-2">
+      <div className="grid grid-cols-6 gap-2 sm:grid-cols-8">
+        {!isKnownCategoryIconName(value) && (
+          <UnknownIconOption iconName={value} />
+        )}
         {CATEGORY_ICON_OPTIONS.map(({ name, label, Icon }) => {
-          const isSelected = value === name
+          const isSelected = resolveCategoryIconName(value) === name
 
           return (
             <button
@@ -130,6 +135,25 @@ function IconPicker({ value, errorMessage, onChange }: IconPickerProps) {
       </div>
       {errorMessage && <p className="text-xs text-danger">{errorMessage}</p>}
     </fieldset>
+  )
+}
+
+type UnknownIconOptionProps = {
+  iconName: string
+}
+
+function UnknownIconOption({ iconName }: UnknownIconOptionProps) {
+  const Icon = resolveCategoryIcon(iconName)
+
+  return (
+    <button
+      type="button"
+      aria-label="Ícone atual"
+      aria-pressed="true"
+      className="inline-flex size-10 items-center justify-center rounded-lg border border-brand-base bg-gray-100 text-gray-800 outline-none focus-visible:ring-2 focus-visible:ring-brand-base"
+    >
+      <Icon aria-hidden="true" className="size-4" />
+    </button>
   )
 }
 
