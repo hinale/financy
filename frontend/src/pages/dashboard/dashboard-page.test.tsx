@@ -5,6 +5,7 @@ import type { ComponentProps } from 'react'
 import { MemoryRouter } from 'react-router-dom'
 import { describe, expect, it } from 'vitest'
 import { DASHBOARD_QUERY } from '@/graphql/queries/dashboard'
+import { LIST_CATEGORIES_QUERY } from '@/graphql/queries/list-categories'
 import { DashboardPage } from '@/pages/dashboard'
 import { ROUTE_PATH } from '@/routes/paths'
 
@@ -139,6 +140,46 @@ describe('DashboardPage', () => {
       'href',
       ROUTE_PATH.CATEGORIES,
     )
+  })
+
+  it('opens the transaction dialog from the dashboard shortcut', async () => {
+    const user = userEvent.setup()
+
+    renderDashboard([
+      {
+        request: { query: DASHBOARD_QUERY },
+        result: { data: FILLED_DASHBOARD },
+      },
+      {
+        request: { query: LIST_CATEGORIES_QUERY },
+        result: {
+          data: {
+            listCategories: [
+              {
+                __typename: 'CategoryModel',
+                id: 'cat-1',
+                name: 'Receita',
+                description: null,
+                icon: 'briefcase',
+                color: '#16A34A',
+                itemsCount: 2,
+              },
+            ],
+          },
+        },
+      },
+    ])
+
+    expect(await screen.findByText('Pagamento de Salário')).toBeInTheDocument()
+
+    await user.click(screen.getAllByRole('button', { name: 'Nova transação' })[0])
+
+    expect(
+      await screen.findByRole('heading', { name: 'Nova transação' }),
+    ).toBeInTheDocument()
+    expect(
+      screen.getByText('Registre sua despesa ou receita'),
+    ).toBeInTheDocument()
   })
 
   it('retries the query after a load error', async () => {

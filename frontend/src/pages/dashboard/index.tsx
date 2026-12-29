@@ -1,11 +1,11 @@
 import { useQuery } from '@apollo/client/react'
 import { useState } from 'react'
+import { TransactionDialog } from '@/components/transactions/transaction-dialog'
 import { DASHBOARD_QUERY } from '@/graphql/queries/dashboard'
 import { CategorySummaryList } from '@/pages/dashboard/category-summary'
 import { DashboardLoadError } from '@/pages/dashboard/dashboard-load-error'
 import { DashboardSkeleton } from '@/pages/dashboard/dashboard-skeleton'
 import { FirstAccessEmptyState } from '@/pages/dashboard/first-access-empty-state'
-import { NewTransactionDialog } from '@/pages/dashboard/new-transaction-dialog'
 import { RecentTransactions } from '@/pages/dashboard/recent-transactions'
 import { SummaryCards } from '@/pages/dashboard/summary-cards'
 
@@ -63,7 +63,7 @@ export function DashboardPage() {
         <FirstAccessEmptyState onCreateTransaction={openNewTransactionDialog} />
       )}
 
-      <NewTransactionDialog
+      <TransactionDialog
         open={isNewTransactionDialogOpen}
         onOpenChange={setIsNewTransactionDialogOpen}
       />

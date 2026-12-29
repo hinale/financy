@@ -1,8 +1,16 @@
 import { describe, expect, it } from 'vitest'
 import {
   formatCurrencyFromCents,
+  formatCurrencyInputFromCents,
+  formatPeriodLabel,
   formatShortDate,
   formatSignedCurrencyFromCents,
+  listRecentPeriods,
+  parseCurrencyInputToCents,
+  parsePeriodFilterValue,
+  toDateInputValue,
+  toPeriodFilterValue,
+  toTransactionIsoDate,
 } from '@/lib/format'
 
 function normalizeSpaces(value: string): string {
@@ -40,5 +48,55 @@ describe('formatShortDate', () => {
 
   it('keeps the Sao Paulo calendar day when the instant is midnight UTC', () => {
     expect(formatShortDate('2026-12-01T00:00:00.000Z')).toBe('30/11/2026')
+  })
+})
+
+describe('parseCurrencyInputToCents', () => {
+  it('reads only the digits from a Brazilian currency mask', () => {
+    expect(parseCurrencyInputToCents('R$ 1.200,50')).toBe(120050)
+  })
+
+  it('returns zero when the input has no digits', () => {
+    expect(parseCurrencyInputToCents('R$')).toBe(0)
+  })
+})
+
+describe('formatCurrencyInputFromCents', () => {
+  it('formats the amount field as Brazilian reais', () => {
+    expect(normalizeSpaces(formatCurrencyInputFromCents(0))).toBe('R$ 0,00')
+  })
+})
+
+describe('toDateInputValue', () => {
+  it('keeps the Sao Paulo calendar day for the date input', () => {
+    expect(toDateInputValue('2026-12-01T12:00:00.000Z')).toBe('2026-12-01')
+  })
+})
+
+describe('toTransactionIsoDate', () => {
+  it('stores the selected day at noon in Sao Paulo', () => {
+    expect(toTransactionIsoDate('2026-12-01')).toBe('2026-12-01T15:00:00.000Z')
+  })
+})
+
+describe('formatPeriodLabel', () => {
+  it('formats month and year for the period filter', () => {
+    expect(formatPeriodLabel({ month: 11, year: 2025 })).toBe('Novembro / 2025')
+  })
+})
+
+describe('period filter value', () => {
+  it('serializes and parses a year-month value', () => {
+    expect(toPeriodFilterValue({ month: 12, year: 2026 })).toBe('2026-12')
+    expect(parsePeriodFilterValue('2026-12')).toEqual({ month: 12, year: 2026 })
+  })
+})
+
+describe('listRecentPeriods', () => {
+  it('starts from the Sao Paulo month of the reference date', () => {
+    const periods = listRecentPeriods(new Date('2026-12-29T15:00:00.000Z'))
+
+    expect(periods[0]).toEqual({ month: 12, year: 2026 })
+    expect(periods[1]).toEqual({ month: 11, year: 2026 })
   })
 })
