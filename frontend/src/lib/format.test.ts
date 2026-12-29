@@ -2,9 +2,11 @@ import { describe, expect, it } from 'vitest'
 import {
   formatCurrencyFromCents,
   formatCurrencyInputFromCents,
+  formatDateInputMask,
   formatPeriodLabel,
   formatShortDate,
   formatSignedCurrencyFromCents,
+  isValidBrazilianDate,
   listRecentPeriods,
   parseCurrencyInputToCents,
   parsePeriodFilterValue,
@@ -67,15 +69,31 @@ describe('formatCurrencyInputFromCents', () => {
   })
 })
 
+describe('formatDateInputMask', () => {
+  it('inserts slashes while the user types digits', () => {
+    expect(formatDateInputMask('15122026')).toBe('15/12/2026')
+  })
+})
+
+describe('isValidBrazilianDate', () => {
+  it('accepts a real calendar day in dd/mm/yyyy', () => {
+    expect(isValidBrazilianDate('15/12/2026')).toBe(true)
+  })
+
+  it('rejects an impossible calendar day', () => {
+    expect(isValidBrazilianDate('31/02/2026')).toBe(false)
+  })
+})
+
 describe('toDateInputValue', () => {
   it('keeps the Sao Paulo calendar day for the date input', () => {
-    expect(toDateInputValue('2026-12-01T12:00:00.000Z')).toBe('2026-12-01')
+    expect(toDateInputValue('2026-12-01T12:00:00.000Z')).toBe('01/12/2026')
   })
 })
 
 describe('toTransactionIsoDate', () => {
   it('stores the selected day at noon in Sao Paulo', () => {
-    expect(toTransactionIsoDate('2026-12-01')).toBe('2026-12-01T15:00:00.000Z')
+    expect(toTransactionIsoDate('01/12/2026')).toBe('2026-12-01T15:00:00.000Z')
   })
 })
 
@@ -89,6 +107,11 @@ describe('period filter value', () => {
   it('serializes and parses a year-month value', () => {
     expect(toPeriodFilterValue({ month: 12, year: 2026 })).toBe('2026-12')
     expect(parsePeriodFilterValue('2026-12')).toEqual({ month: 12, year: 2026 })
+  })
+
+  it('rejects a month outside the calendar range', () => {
+    expect(parsePeriodFilterValue('2026-00')).toBeNull()
+    expect(parsePeriodFilterValue('2026-13')).toBeNull()
   })
 })
 

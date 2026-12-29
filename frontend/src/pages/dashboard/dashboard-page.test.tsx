@@ -182,6 +182,56 @@ describe('DashboardPage', () => {
     ).toBeInTheDocument()
   })
 
+  it('shows a retry action when categories fail to load in the dialog', async () => {
+    const user = userEvent.setup()
+
+    renderDashboard([
+      {
+        request: { query: DASHBOARD_QUERY },
+        result: { data: FILLED_DASHBOARD },
+      },
+      {
+        request: { query: LIST_CATEGORIES_QUERY },
+        error: new Error('network'),
+      },
+      {
+        request: { query: LIST_CATEGORIES_QUERY },
+        result: {
+          data: {
+            listCategories: [
+              {
+                __typename: 'CategoryModel',
+                id: 'cat-1',
+                name: 'Receita',
+                description: null,
+                icon: 'briefcase',
+                color: '#16A34A',
+                itemsCount: 2,
+              },
+            ],
+          },
+        },
+      },
+    ])
+
+    expect(await screen.findByText('Pagamento de Salário')).toBeInTheDocument()
+
+    await user.click(screen.getAllByRole('button', { name: 'Nova transação' })[0])
+
+    expect(
+      await screen.findByText(
+        'Não foi possível carregar as categorias. Tente novamente.',
+      ),
+    ).toBeInTheDocument()
+    expect(
+      screen.queryByText('Cadastre uma categoria primeiro'),
+    ).not.toBeInTheDocument()
+
+    await user.click(screen.getByRole('button', { name: 'Tentar de novo' }))
+
+    expect(await screen.findByLabelText('Categoria')).toBeInTheDocument()
+  })
+
   it('retries the query after a load error', async () => {
     const user = userEvent.setup()
 

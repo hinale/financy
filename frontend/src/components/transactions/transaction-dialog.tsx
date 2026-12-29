@@ -25,6 +25,8 @@ import { cn } from '@/lib/cn'
 import { refreshFinanceQueries } from '@/lib/finance-queries'
 import {
   formatCurrencyInputFromCents,
+  formatDateInputMask,
+  isValidBrazilianDate,
   parseCurrencyInputToCents,
   toDateInputValue,
   toTransactionIsoDate,
@@ -40,16 +42,25 @@ const CREATE_SUCCESS_MESSAGE = 'Transação criada com sucesso.'
 const UPDATE_SUCCESS_MESSAGE = 'Transação atualizada com sucesso.'
 const DESCRIPTION_REQUIRED_MESSAGE = 'Informe a descrição'
 const DATE_REQUIRED_MESSAGE = 'Informe a data'
+const DATE_INVALID_MESSAGE = 'Informe uma data válida'
+const DATE_INPUT_PLACEHOLDER = 'dd/mm/yyyy'
 const AMOUNT_REQUIRED_MESSAGE = 'Informe um valor maior que zero'
 const CATEGORY_REQUIRED_MESSAGE = 'Selecione uma categoria'
 const NO_CATEGORIES_TITLE = 'Cadastre uma categoria primeiro'
 const NO_CATEGORIES_DESCRIPTION =
   'Crie uma categoria para conseguir registrar a transação.'
+const CATEGORIES_LOAD_ERROR_MESSAGE =
+  'Não foi possível carregar as categorias. Tente novamente.'
+const REFRESH_AFTER_SAVE_FAILED_MESSAGE =
+  'A transação foi salva, mas não foi possível atualizar a lista.'
 
 const TRANSACTION_FORM_SCHEMA = z.object({
   type: z.enum(['EXPENSE', 'INCOME']),
   description: z.string().trim().min(1, DESCRIPTION_REQUIRED_MESSAGE),
-  date: z.string().min(1, DATE_REQUIRED_MESSAGE),
+  date: z
+    .string()
+    .min(1, DATE_REQUIRED_MESSAGE)
+    .refine(isValidBrazilianDate, DATE_INVALID_MESSAGE),
   amountInCents: z.number().int().min(1, AMOUNT_REQUIRED_MESSAGE),
   categoryId: z.string().min(1, CATEGORY_REQUIRED_MESSAGE),
 })
@@ -136,10 +147,12 @@ export function TransactionDialog({
 }: TransactionDialogProps) {
   const apolloClient = useApolloClient()
   const isEditing = transaction !== null
-  const { data: categoriesData, loading: isLoadingCategories } = useQuery(
-    LIST_CATEGORIES_QUERY,
-    { skip: !open },
-  )
+  const {
+    data: categoriesData,
+    loading: isLoadingCategories,
+    error: categoriesError,
+    refetch: refetchCategories,
+  } = useQuery(LIST_CATEGORIES_QUERY, { skip: !open })
   const [createTransaction] = useMutation(CREATE_TRANSACTION_MUTATION)
   const [updateTransaction] = useMutation(UPDATE_TRANSACTION_MUTATION)
   const {
@@ -155,6 +168,7 @@ export function TransactionDialog({
 
   const categories = categoriesData?.listCategories ?? []
   const hasCategories = categories.length > 0
+  const hasCategoriesLoadError = Boolean(categoriesError && !categoriesData)
   const categoryOptions = categories.map((category) => ({
     value: category.id,
     label: category.name,
@@ -167,6 +181,14 @@ export function TransactionDialog({
 
     reset(toFormValues(transaction))
   }, [open, transaction, reset])
+
+  async function refreshAfterSave() {
+    try {
+      await refreshFinanceQueries(apolloClient)
+    } catch {
+      toast.error(REFRESH_AFTER_SAVE_FAILED_MESSAGE)
+    }
+  }
 
   async function handleSave(values: TransactionFormValues) {
     const payload = {
@@ -188,9 +210,9 @@ export function TransactionDialog({
           return
         }
 
-        await refreshFinanceQueries(apolloClient)
         toast.success(UPDATE_SUCCESS_MESSAGE)
         onOpenChange(false)
+        await refreshAfterSave()
         return
       }
 
@@ -203,9 +225,9 @@ export function TransactionDialog({
         return
       }
 
-      await refreshFinanceQueries(apolloClient)
       toast.success(CREATE_SUCCESS_MESSAGE)
       onOpenChange(false)
+      await refreshAfterSave()
     } catch {
       toast.error(REQUEST_FAILED_MESSAGE)
     }
@@ -219,7 +241,20 @@ export function TransactionDialog({
           isEditing ? EDIT_DIALOG_DESCRIPTION : CREATE_DIALOG_DESCRIPTION
         }
       >
-        {!isLoadingCategories && !hasCategories ? (
+        {hasCategoriesLoadError ? (
+          <div className="flex flex-col items-center gap-4 py-4 text-center">
+            <p role="alert" className="text-sm font-medium text-danger">
+              {CATEGORIES_LOAD_ERROR_MESSAGE}
+            </p>
+            <Button
+              variant="outline"
+              className="w-full"
+              onClick={() => void refetchCategories()}
+            >
+              Tentar de novo
+            </Button>
+          </div>
+        ) : !isLoadingCategories && !hasCategories ? (
           <div className="flex flex-col items-center gap-4 py-4 text-center">
             <span className="flex size-12 items-center justify-center rounded-full bg-gray-200 text-gray-500">
               <Tags aria-hidden="true" className="size-6" />
@@ -263,11 +298,21 @@ export function TransactionDialog({
             />
 
             <div className="grid gap-4 sm:grid-cols-2">
-              <Input
-                label="Data"
-                type="date"
-                errorMessage={errors.date?.message}
-                {...register('date')}
+              <Controller
+                control={control}
+                name="date"
+                render={({ field }) => (
+                  <Input
+                    label="Data"
+                    inputMode="numeric"
+                    placeholder={DATE_INPUT_PLACEHOLDER}
+                    value={field.value}
+                    errorMessage={errors.date?.message}
+                    onChange={(event) => {
+                      field.onChange(formatDateInputMask(event.target.value))
+                    }}
+                  />
+                )}
               />
               <Controller
                 control={control}

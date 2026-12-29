@@ -12,6 +12,7 @@ import {
 
 const INCOME_AMOUNT_CLASS_NAME = 'text-success'
 const EXPENSE_AMOUNT_CLASS_NAME = 'text-gray-800'
+const TABLE_MIN_WIDTH_CLASS_NAME = 'min-w-[720px]'
 
 type TransactionsTableProps = {
   transactions: readonly TransactionFields[]
@@ -69,7 +70,12 @@ export function TransactionsTable({
 }: TransactionsTableProps) {
   return (
     <div className="overflow-x-auto">
-      <table className="hidden w-full min-w-[720px] border-collapse md:table">
+      <table
+        className={cn(
+          'hidden w-full border-collapse md:table',
+          TABLE_MIN_WIDTH_CLASS_NAME,
+        )}
+      >
         <thead>
           <tr className="border-b border-gray-200 text-left text-xs font-medium tracking-wide text-gray-500 uppercase">
             <th className="px-6 py-4 font-medium">Descrição</th>

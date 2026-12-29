@@ -11,6 +11,9 @@ export const FINANCE_QUERY_NAMES = [
 export async function refreshFinanceQueries(
   apolloClient: ApolloClient,
 ): Promise<void> {
+  apolloClient.cache.evict({ fieldName: 'listTransactions' })
+  apolloClient.cache.gc()
+
   await apolloClient.refetchQueries({
     include: [...FINANCE_QUERY_NAMES],
   })

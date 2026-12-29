@@ -7,6 +7,12 @@ const INCOME_SIGN = '+'
 const DATE_INPUT_NOON_TIME = '12:00:00'
 const PERIOD_MONTHS_TO_LIST = 24
 const MONTH_INDEX_OFFSET = 1
+const FIRST_MONTH = 1
+const LAST_MONTH = 12
+const DATE_INPUT_MAX_DIGITS = 8
+const DATE_DAY_LENGTH = 2
+const DATE_MONTH_END_INDEX = 4
+const BRAZILIAN_DATE_PATTERN = /^(\d{2})\/(\d{2})\/(\d{4})$/
 
 const currencyFormatter = new Intl.NumberFormat(BRAZILIAN_LOCALE, {
   style: 'currency',
@@ -17,13 +23,6 @@ const shortDateFormatter = new Intl.DateTimeFormat(BRAZILIAN_LOCALE, {
   day: '2-digit',
   month: '2-digit',
   year: 'numeric',
-  timeZone: APPLICATION_TIME_ZONE,
-})
-
-const dateInputFormatter = new Intl.DateTimeFormat('en-CA', {
-  year: 'numeric',
-  month: '2-digit',
-  day: '2-digit',
   timeZone: APPLICATION_TIME_ZONE,
 })
 
@@ -74,13 +73,65 @@ export function parseCurrencyInputToCents(value: string): number {
   return Number(digits)
 }
 
+export function formatDateInputMask(value: string): string {
+  const digits = value.replace(/\D/g, '').slice(0, DATE_INPUT_MAX_DIGITS)
+
+  if (digits.length <= DATE_DAY_LENGTH) {
+    return digits
+  }
+
+  if (digits.length <= DATE_MONTH_END_INDEX) {
+    return `${digits.slice(0, DATE_DAY_LENGTH)}/${digits.slice(DATE_DAY_LENGTH)}`
+  }
+
+  return `${digits.slice(0, DATE_DAY_LENGTH)}/${digits.slice(DATE_DAY_LENGTH, DATE_MONTH_END_INDEX)}/${digits.slice(DATE_MONTH_END_INDEX)}`
+}
+
+export function parseBrazilianDate(
+  value: string,
+): { day: number; month: number; year: number } | null {
+  const match = BRAZILIAN_DATE_PATTERN.exec(value)
+
+  if (!match) {
+    return null
+  }
+
+  const day = Number(match[1])
+  const month = Number(match[2])
+  const year = Number(match[3])
+  const utcDate = new Date(Date.UTC(year, month - MONTH_INDEX_OFFSET, day))
+  const isSameCalendarDay =
+    utcDate.getUTCFullYear() === year &&
+    utcDate.getUTCMonth() === month - MONTH_INDEX_OFFSET &&
+    utcDate.getUTCDate() === day
+
+  if (!isSameCalendarDay) {
+    return null
+  }
+
+  return { day, month, year }
+}
+
+export function isValidBrazilianDate(value: string): boolean {
+  return parseBrazilianDate(value) !== null
+}
+
 export function toDateInputValue(isoDate: string): string {
-  return dateInputFormatter.format(new Date(isoDate))
+  return formatShortDate(isoDate)
 }
 
 export function toTransactionIsoDate(dateInput: string): string {
+  const parsedDate = parseBrazilianDate(dateInput)
+
+  if (!parsedDate) {
+    return ''
+  }
+
+  const paddedMonth = String(parsedDate.month).padStart(2, '0')
+  const paddedDay = String(parsedDate.day).padStart(2, '0')
+
   return new Date(
-    `${dateInput}T${DATE_INPUT_NOON_TIME}${APPLICATION_UTC_OFFSET}`,
+    `${parsedDate.year}-${paddedMonth}-${paddedDay}T${DATE_INPUT_NOON_TIME}${APPLICATION_UTC_OFFSET}`,
   ).toISOString()
 }
 
@@ -142,6 +193,10 @@ export function parsePeriodFilterValue(value: string): YearMonthPeriod | null {
   const month = Number(monthLabel)
 
   if (!Number.isInteger(year) || !Number.isInteger(month)) {
+    return null
+  }
+
+  if (month < FIRST_MONTH || month > LAST_MONTH) {
     return null
   }
 

@@ -151,6 +151,16 @@ export function TransactionsPage() {
     setCurrentPage(FIRST_PAGE)
   }, [debouncedSearch, filters.type, filters.categoryId, filters.period])
 
+  useEffect(() => {
+    if (!transactionsData) {
+      return
+    }
+
+    if (currentPage > totalPages) {
+      setCurrentPage(totalPages)
+    }
+  }, [currentPage, totalPages, transactionsData])
+
   function openCreateDialog() {
     setEditingTransaction(null)
     setIsTransactionDialogOpen(true)
@@ -170,11 +180,14 @@ export function TransactionsPage() {
   }
 
   function handleDeletedTransaction() {
-    const isLastItemOnPage = transactions.length === 1
-    const canGoToPreviousPage = currentPage > FIRST_PAGE
+    const remainingTotal = Math.max(totalTransactions - 1, 0)
+    const lastPage = Math.max(
+      FIRST_PAGE,
+      Math.ceil(remainingTotal / PAGE_SIZE),
+    )
 
-    if (isLastItemOnPage && canGoToPreviousPage) {
-      setCurrentPage(currentPage - 1)
+    if (currentPage > lastPage) {
+      setCurrentPage(lastPage)
     }
   }
 

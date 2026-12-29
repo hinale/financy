@@ -9,6 +9,8 @@ import { refreshFinanceQueries } from '@/lib/finance-queries'
 import { REQUEST_FAILED_MESSAGE } from '@/lib/graphql-error'
 
 const DELETE_SUCCESS_MESSAGE = 'Transação excluída com sucesso.'
+const REFRESH_AFTER_DELETE_FAILED_MESSAGE =
+  'A transação foi excluída, mas não foi possível atualizar a lista.'
 
 type DeleteTransactionDialogProps = {
   transaction: TransactionFields | null
@@ -39,13 +41,19 @@ export function DeleteTransactionDialog({
         toast.error(REQUEST_FAILED_MESSAGE)
         return
       }
-
-      await refreshFinanceQueries(apolloClient)
-      toast.success(DELETE_SUCCESS_MESSAGE)
-      onDeleted()
-      onOpenChange(false)
     } catch {
       toast.error(REQUEST_FAILED_MESSAGE)
+      return
+    }
+
+    toast.success(DELETE_SUCCESS_MESSAGE)
+    onDeleted()
+    onOpenChange(false)
+
+    try {
+      await refreshFinanceQueries(apolloClient)
+    } catch {
+      toast.error(REFRESH_AFTER_DELETE_FAILED_MESSAGE)
     }
   }
 
