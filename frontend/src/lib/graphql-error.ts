@@ -18,3 +18,17 @@ export function hasGraphqlErrorCode(error: unknown, code: GraphqlErrorCode): boo
 
   return error.errors.some((graphqlError) => graphqlError.extensions?.code === code)
 }
+
+export function getGraphqlErrorMessage(error: unknown): string | undefined {
+  if (!CombinedGraphQLErrors.is(error)) {
+    return undefined
+  }
+
+  const [firstError] = error.errors
+
+  if (!firstError?.message) {
+    return undefined
+  }
+
+  return firstError.message
+}
