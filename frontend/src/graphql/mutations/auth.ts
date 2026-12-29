@@ -25,6 +25,14 @@ export type RegisterMutationData = {
   register: AuthPayload
 }
 
+export type UpdateProfileInput = {
+  name: string
+}
+
+export type UpdateProfileMutationData = {
+  updateProfile: UserFields
+}
+
 export const LOGIN_MUTATION: TypedDocumentNode<
   LoginMutationData,
   { data: LoginInput }
@@ -51,6 +59,18 @@ export const REGISTER_MUTATION: TypedDocumentNode<
       user {
         ...UserFields
       }
+    }
+  }
+`
+
+export const UPDATE_PROFILE_MUTATION: TypedDocumentNode<
+  UpdateProfileMutationData,
+  { data: UpdateProfileInput }
+> = gql`
+  ${USER_FIELDS}
+  mutation UpdateProfile($data: UpdateProfileInput!) {
+    updateProfile(data: $data) {
+      ...UserFields
     }
   }
 `

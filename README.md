@@ -46,6 +46,7 @@ A correção espera as pastas `backend/` e `frontend/` na raiz.
 cd backend
 cp .env.example .env
 npm install
+npx prisma migrate dev
 npm run generate
 npm run dev
 ```

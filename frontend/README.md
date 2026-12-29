@@ -43,7 +43,7 @@ VITE_BACKEND_URL=http://localhost:4000/graphql
 | `/cadastro` | Criar conta | pública (com sessão, volta para `/`) |
 | `/transacoes` | Transações | autenticada |
 | `/categorias` | Categorias | autenticada |
-| `/perfil` | Perfil e sair da conta | autenticada |
+| `/perfil` | Perfil, edição do nome e sair da conta | autenticada |
 | `/style-guide` | Style Guide com status da API | só em desenvolvimento |
 
 Rotas autenticadas sem sessão redirecionam para `/`.
@@ -56,6 +56,7 @@ Rotas autenticadas sem sessão redirecionam para `/`.
 - O Apollo Client envia `Authorization: Bearer <token>` em toda request.
 - Ao abrir a área autenticada, a query `me` revalida a sessão. Resposta `UNAUTHENTICATED` (token expirado ou inválido, ou usuário removido) encerra a sessão, exibe o aviso "Sua sessão expirou" e volta para o login. Se `me` responder `NOT_FOUND`, a sessão também é encerrada com o mesmo aviso.
 - Sair da conta limpa a store, o storage e o cache do Apollo.
+- Em `/perfil`, `updateProfile` altera só o nome. Depois de salvar, a store e o header passam a mostrar o nome novo. O e-mail permanece bloqueado.
 
 ## Estrutura
 
