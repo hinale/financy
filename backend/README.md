@@ -20,7 +20,9 @@ npm run generate
 npm run dev
 ```
 
-Preencha `JWT_SECRET` no `.env` antes de subir a API. As demais variáveis já vêm com valores de desenvolvimento no `.env.example`.
+No Windows PowerShell, use `Copy-Item .env.example .env` no lugar de `cp`.
+
+Preencha `JWT_SECRET` no `.env` antes de subir a API. Qualquer texto local serve, por exemplo `financy-local-dev-secret`. As demais variáveis já vêm com valores de desenvolvimento no `.env.example`.
 
 A API GraphQL fica disponível em `http://localhost:4000/graphql`.
 
